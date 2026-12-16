@@ -23,9 +23,15 @@ namespace DrivingSim
         public Material headLightOnMaterial;
         public Material tailLightOnMaterial;
 
+        [Header("Steering Wheel")]
+        public Transform steeringWheel;
+        public float steeringWheelMultiplier = 12f;
+        public Vector3 steeringWheelAxis = Vector3.forward;
+
         WheelInfo[] wheels;
         Material[] leftOff, rightOff, headOff, tailOff;
         float spin;
+        private Quaternion steeringWheelBaseRotation;
 
         struct WheelInfo
         {
@@ -43,6 +49,7 @@ namespace DrivingSim
             var list = new System.Collections.Generic.List<WheelInfo>();
             if (frontWheels != null) foreach (var w in frontWheels) if (w) list.Add(MakeWheel(w, true));
             if (rearWheels != null) foreach (var w in rearWheels) if (w) list.Add(MakeWheel(w, false));
+            if (steeringWheel != null) steeringWheelBaseRotation = steeringWheel.localRotation;
             wheels = list.ToArray();
             leftOff = Originals(leftSignals);
             rightOff = Originals(rightSignals);
@@ -96,6 +103,16 @@ namespace DrivingSim
         {
             if (car == null || car.Model == null) return;
             VehicleState s = car.State;
+
+            //steering wheel
+            if (steeringWheel != null)
+            {
+                float wheelAngle = -s.steerAngle * steeringWheelMultiplier;
+
+                steeringWheel.localRotation =
+                    steeringWheelBaseRotation *
+                    Quaternion.AngleAxis(wheelAngle, steeringWheelAxis);
+            }
 
             spin += s.forwardSpeed / Mathf.Max(0.05f, wheelRadius) * Mathf.Rad2Deg * Time.deltaTime;
             spin = Mathf.Repeat(spin, 360f);
