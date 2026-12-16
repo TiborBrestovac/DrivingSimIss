@@ -62,7 +62,8 @@ namespace DrivingSim
                 "L.Shift / L.Ctrl - brzina gore / dolje\n" +
                 "Q / E - zmigavci,  L - svjetla\n" +
                 "Backspace - vrati auto na cestu\n" +
-                "F1 - sakrij upute", text);
+                "F1 - sakrij upute\n" +
+                "C - first/third person kamera promjena", text);
         }
     }
 }
