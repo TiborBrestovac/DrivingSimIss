@@ -4,8 +4,8 @@ using DrivingSim;
 public class CarSpawner : MonoBehaviour
 {
     public RoadPath roadPath;
-    public GameObject carPrefab;
-    public float heightOffset = 0.5f; // Half the car's height so wheels sit on the road
+    public GameObject playerCar;
+    public float heightOffset = 0.5f;
 
     void Start()
     {
@@ -20,27 +20,32 @@ public class CarSpawner : MonoBehaviour
             return null;
         }
 
-        // 1. Pick a random distance along the total road length
+        if (playerCar == null)
+        {
+            Debug.LogWarning("PlayerCar is not assigned.");
+            return null;
+        }
+
         float randomS = Random.Range(0f, roadPath.Length);
 
-        // 2. Pick a lane (positive = right lane, negative = left lane)
         bool rightLane = Random.value > 0.5f;
-        float lateralOffset = (rightLane ? 1f : -1f) * (roadPath.laneWidth * 0.5f);
+        float lateralOffset =
+            (rightLane ? 1f : -1f) * (roadPath.laneWidth * 0.5f);
 
-        // 3. Get the world position and slightly raise Y so it doesn't clip into the asphalt
         Vector3 spawnPos = roadPath.GetLanePoint(randomS, lateralOffset);
         spawnPos.y += heightOffset;
 
-        // 4. Get the road's forward direction (flip it if driving in the opposite lane)
         Vector3 forward = roadPath.GetTangent(randomS);
-        if (!rightLane) 
+
+        if (!rightLane)
         {
-            forward = -forward; // Remove this block if both lanes are one-way
+            forward = -forward;
         }
 
         Quaternion spawnRot = Quaternion.LookRotation(forward, Vector3.up);
 
-        // 5. Instantiate the car
-        return Instantiate(carPrefab, spawnPos, spawnRot);
+        playerCar.transform.SetPositionAndRotation(spawnPos, spawnRot);
+
+        return playerCar;
     }
 }
